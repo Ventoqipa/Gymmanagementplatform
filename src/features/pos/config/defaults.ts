@@ -13,6 +13,7 @@ export const DEFAULT_PAYMENT_METHODS: Record<string, string> = {
   CARD: "Tarjeta",
   CASH: "Efectivo",
   QR: "QR",
+  DIRECT_DEBIT: "Domiciliado",
 };
 
 export const DEFAULT_LABELS: PosLabels = {
