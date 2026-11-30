@@ -56,7 +56,7 @@ import {
   saveMembers,
   type Member,
 } from "../lib/membersStore";
-type ExpiryUrgency = "expired" | "critical" | "warning" | "notice" | "ok";
+type ExpiryUrgency = "pending" | "expired" | "critical" | "warning" | "notice" | "ok";
 
 /** Quita guiones/placeholders del API ("-", "--") y espacios sobrantes. */
 function cleanMemberNamePart(value: string | null | undefined): string {
@@ -290,6 +290,8 @@ function getExpiryMeta(renewalDateIso: string) {
 
 function urgencyBarClass(level: ExpiryUrgency): string {
   switch (level) {
+    case "pending":
+      return "bg-[#5c8dff]";
     case "expired":
       return "bg-[#e31e24]";
     case "critical":
@@ -323,8 +325,22 @@ function getExpiryLevel(renewalDateIso: string): ExpiryUrgency {
   return getExpiryMeta(renewalDateIso).level;
 }
 
+/** Estado de vigencia del socio; domiciliado sin tarjeta autorizada va aparte. */
+function getMemberExpiryMeta(member: Member) {
+  if (isPendingCardAuthorization(member)) {
+    return { level: "pending" as const, days: 0, label: "Pendiente de tarjeta" };
+  }
+  return getExpiryMeta(member.renewalDate);
+}
+
+function getMemberExpiryLevel(member: Member): ExpiryUrgency {
+  return getMemberExpiryMeta(member).level;
+}
+
 function expiryAvatarClass(level: ExpiryUrgency): string {
   switch (level) {
+    case "pending":
+      return "bg-[#5c8dff]/15 text-[#b8d4ff] ring-1 ring-[#5c8dff]/40";
     case "expired":
       return "bg-[#e31e24]/25 text-[#ff6b6b] ring-1 ring-[#e31e24]/40";
     case "critical":
@@ -341,6 +357,8 @@ function expiryAvatarClass(level: ExpiryUrgency): string {
 function expiryRowBorderClass(level: ExpiryUrgency, expanded: boolean): string {
   if (expanded) return "border-l-[#e31e24]";
   switch (level) {
+    case "pending":
+      return "border-l-[#5c8dff]/70";
     case "expired":
       return "border-l-[#e31e24]/90";
     case "critical":
@@ -364,6 +382,7 @@ const EXPIRY_FILTER_OPTIONS: {
 }[] = [
   { value: "ALL", label: "Todos", shortLabel: "Todos", dotClass: "bg-[#808080]" },
   { value: "expired", label: "Vencida", shortLabel: "Vencida", dotClass: "bg-[#e31e24]" },
+  { value: "pending", label: "Pendiente tarjeta", shortLabel: "Tarjeta", dotClass: "bg-[#5c8dff]" },
   { value: "critical", label: "≤7 días", shortLabel: "≤7d", dotClass: "bg-[#ff5722]" },
   { value: "warning", label: "8–30 días", shortLabel: "8–30d", dotClass: "bg-[#ffa726]" },
   { value: "notice", label: "31–90 días", shortLabel: "31–90d", dotClass: "bg-[#ffeb3b]" },
@@ -372,6 +391,8 @@ const EXPIRY_FILTER_OPTIONS: {
 
 function urgencyPillClass(level: ExpiryUrgency): string {
   switch (level) {
+    case "pending":
+      return "bg-[#5c8dff]/15 text-[#b8d4ff] border-[#5c8dff]/45";
     case "expired":
       return "bg-[#e31e24]/20 text-[#ff6b6b] border-[#e31e24]/50";
     case "critical":
@@ -402,10 +423,15 @@ function MemberExpiryIndicator({
   /** compact: solo pill · stack: vertical · twoRow: fecha+estado / barra+periodo */
   layout?: "compact" | "stack" | "twoRow";
 }) {
-  const meta = getExpiryMeta(member.renewalDate);
-  const progress = membershipPeriodProgress(member.enrollmentDate, member.renewalDate);
+  const meta = getMemberExpiryMeta(member);
+  const pending = meta.level === "pending";
+  const progress = pending
+    ? 0
+    : membershipPeriodProgress(member.enrollmentDate, member.renewalDate);
   const pct = Math.round(progress * 100);
-  const tooltip = `Vigencia: ${meta.label}. Periodo membresía ~${pct}% transcurrido (alta → renovación).`;
+  const tooltip = pending
+    ? "Domiciliado sin autorizar: el socio no tiene acceso hasta capturar su tarjeta."
+    : `Vigencia: ${meta.label}. Periodo membresía ~${pct}% transcurrido (alta → renovación).`;
 
   const pill = (
     <span
@@ -426,7 +452,7 @@ function MemberExpiryIndicator({
         />
       </div>
       <span className="text-[8px] text-[#5a5a5a] uppercase tracking-wide truncate">
-        Periodo {pct}% · hasta renovación
+      {pending ? "Esperando autorización de tarjeta" : `Periodo ${pct}% · hasta renovación`}
       </span>
     </div>
   );
@@ -495,6 +521,19 @@ function addMonthsIso(dateStr: string, months: number): string {
 /** Fin del periodo permitido: alta + 18 meses. */
 function renewalWindowMaxIso(enrollmentIso: string): string {
   return addMonthsIso(enrollmentIso, 18);
+}
+
+/** Domiciliado dado de alta sin autorizar tarjeta: renovación quedó antes del alta. */
+function isPendingCardAuthorization(member: {
+  isDirectDebit?: boolean;
+  enrollmentDate?: string | null;
+  renewalDate?: string | null;
+}): boolean {
+  if (!member.isDirectDebit) return false;
+  const enrollment = member.enrollmentDate?.slice(0, 10);
+  const renewal = member.renewalDate?.slice(0, 10);
+  if (!enrollment || !renewal) return false;
+  return renewal < enrollment;
 }
 
 function clampRenewalDate(enrollmentIso: string, renewalIso: string): string {
@@ -1149,13 +1188,14 @@ export default function Members() {
     const counts: Record<ExpiryFilter, number> = {
       ALL: searchMatchedMembers.length,
       expired: 0,
+      pending: 0,
       critical: 0,
       warning: 0,
       notice: 0,
       ok: 0,
     };
     for (const member of searchMatchedMembers) {
-      counts[getExpiryLevel(member.renewalDate)] += 1;
+      counts[getMemberExpiryLevel(member)] += 1;
     }
     return counts;
   }, [searchMatchedMembers]);
@@ -1170,7 +1210,7 @@ export default function Members() {
       filterExpiry === "ALL"
         ? searchMatchedMembers
         : searchMatchedMembers.filter(
-            (member) => getExpiryLevel(member.renewalDate) === filterExpiry,
+            (member) => getMemberExpiryLevel(member) === filterExpiry,
           );
     const list = filterNoFace
       ? byExpiry.filter((member) => !member.faceIdEnrolled)
@@ -1497,6 +1537,7 @@ export default function Members() {
       member,
       saleId,
       amount,
+      priceRegular: amount,
       isDirectDebit: false,
       newRenewalDate,
       priceBranchFrequencyID: opt.priceBranchFrequencyID,
@@ -1549,7 +1590,7 @@ export default function Members() {
     const member = paymentModalMember;
     const isDirectDebit = paymentForm.directDebit;
     // N: con domiciliado activo no se cobra aparte (pagaría dos veces el mismo mes)
-    if (member.isDirectDebit === true) {
+    if (member.isDirectDebit === true && !isPendingCardAuthorization(member)) {
       toast.error("Este socio ya paga con domiciliado", {
         description: isDirectDebit
           ? "Ya tiene un domiciliado activo. Para usar otra tarjeta: botón Domiciliado → Cambiar tarjeta."
@@ -2525,7 +2566,7 @@ export default function Members() {
             </div>
           ) : (
             currentMembers.map((member) => {
-              const expiryLevel = getExpiryLevel(member.renewalDate);
+              const expiryLevel = getMemberExpiryLevel(member);
               const isExpanded = expandedMember === member.id;
 
               return (
@@ -2749,10 +2790,12 @@ export default function Members() {
                           SUSCRIPCIÓN
                         </p>
                         <h2 className="text-white text-[15px] sm:text-[17px] font-bold mb-1 leading-tight">
-                          {getExpiryMeta(member.renewalDate).label}
+                          {getMemberExpiryMeta(member).label}
                         </h2>
                         <p className="text-[#e7bdb8] text-[12px] mb-5">
-                          Acceso por tiempo · periodo de {subscriptionPeriodDays(member)} días
+                          {isPendingCardAuthorization(member)
+                            ? "Falta autorizar la tarjeta. Usa Renovar membresía → Domiciliado para capturarla."
+                            : `Acceso por tiempo · periodo de ${subscriptionPeriodDays(member)} días`}
                         </p>
                         {memberPlanLabel(member.tier) && (
                           <p className="text-[#808080] text-[11px] mb-4">
@@ -2781,7 +2824,9 @@ export default function Members() {
                           <div>
                             <p className="text-[#393939] text-[9px] font-bold mb-1">VENCE</p>
                             <p className="text-white text-[13px] font-black">
-                              {formatRenewalDate(member.renewalDate)}
+                              {isPendingCardAuthorization(member)
+                                ? "Sin autorizar"
+                                : formatRenewalDate(member.renewalDate)}
                             </p>
                           </div>
                         </div>
@@ -3153,7 +3198,8 @@ export default function Members() {
                     {formatRenewalDate(paymentModalMember.renewalDate)}
                   </span>
                 </p>
-                {paymentModalMember.isDirectDebit ? (
+                {paymentModalMember.isDirectDebit &&
+                !isPendingCardAuthorization(paymentModalMember) ? (
                   <p className="mt-2 border border-[#ffa726]/45 bg-[#ffa726]/10 px-2.5 py-2 text-[11px] text-[#ffcc80] leading-relaxed">
                     Este socio ya paga con domiciliado: Mercado Pago le cobra cada mes. Para cambiar la
                     tarjeta o cancelarlo, usa el botón <span className="font-bold">Domiciliado</span>.
