@@ -8,7 +8,8 @@ export type DirectDebitStatus =
   | "authorized"
   | "paused"
   | "cancelled"
-  | "failed";
+  | "failed"
+  | "finished";
 
 export type DirectDebitSubscription = {
   id: string;
@@ -102,5 +103,10 @@ export type DirectDebitCharges = {
 
 export function getDirectDebitCharges(id: string) {
   return posGet<DirectDebitCharges>(config(), POS_API_PATHS.subscriptionCharges(id));
+}
+
+/** N: trae los cobros de Mercado Pago y aplica los que falten (no duplica). */
+export function syncDirectDebit(id: string) {
+  return posPost<unknown>(config(), POS_API_PATHS.subscriptionSync(id), {});
 }
 

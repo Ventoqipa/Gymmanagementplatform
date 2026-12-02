@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, CreditCard, Loader2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CreditCard, Loader2, RefreshCw, X } from "lucide-react";
 import { toast } from "sonner";
 import { CARD_CUSTOMIZATION, StableCardPayment, ensureMercadoPago } from "./DirectDebitModal";
 import {
   cancelDirectDebit,
   getDirectDebitCharges,
   getMemberDirectDebit,
+  syncDirectDebit,
   updateDirectDebitCard,
   type DirectDebitCharge,
   type DirectDebitSubscription,
@@ -27,6 +28,7 @@ const STATUS_LABEL: Record<string, { label: string; className: string }> = {
   pending: { label: "Pendiente", className: "text-[#ffcc80] border-[#ffa726]/40 bg-[#ffa726]/10" },
   paused: { label: "Pausado", className: "text-[#ffcc80] border-[#ffa726]/40 bg-[#ffa726]/10" },
   cancelled: { label: "Cancelado", className: "text-[#a0a0a0] border-[#5a5a5a]/50 bg-[#2a2a2a]" },
+  finished: { label: "Terminado", className: "text-[#69f0ae] border-[#00c853]/40 bg-[#00c853]/10" },
 };
 
 const money = (v: number) =>
@@ -119,6 +121,59 @@ export function DirectDebitManageModal({
   const [charges, setCharges] = useState<DirectDebitCharge[]>([]);
   const [semaphore, setSemaphore] = useState<string | null>(null);
   const [chargesLoading, setChargesLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false); // N: revisar cobros
+
+  // N: pide a Mercado Pago los cobros y aplica los que falten (no duplica)
+  const handleSync = async () => {
+    if (!sub) return;
+    setError(null);
+    setSyncing(true);
+    const isApproved = (c: DirectDebitCharge) =>
+      c.status === "processed" && c.paymentStatus === "approved";
+    const approvedBefore = charges.filter(isApproved).length;
+    try {
+      await syncDirectDebit(sub.id);
+
+      const fresh = await getMemberDirectDebit(memberId);
+      setSub(fresh);
+      let list: DirectDebitCharge[] = [];
+      let sem: string | null = null;
+      if (fresh?.mpPreapprovalId) {
+        const res = await getDirectDebitCharges(fresh.id);
+        list = res.charges;
+        sem = res.summary?.semaphore ?? null;
+      }
+      setCharges(list);
+      setSemaphore(sem);
+      onChanged?.(fresh);
+
+      if (!fresh) {
+        setPhase("none");
+        toast.warning("El domiciliado ya no está activo", {
+          description: "Mercado Pago lo reporta como cancelado. El socio pasa a pago directo.",
+        });
+        return;
+      }
+
+      const nuevos = list.filter(isApproved).length - approvedBefore;
+      const alertNow = buildAlert(list, sem);
+      if (nuevos > 0) {
+        toast.success(`Se ${nuevos === 1 ? "aplicó 1 cobro nuevo" : `aplicaron ${nuevos} cobros nuevos`}`, {
+          description: "La vigencia del socio ya se actualizó.",
+        });
+      } else if (alertNow) {
+        toast.warning(alertNow.title, { description: alertNow.detail, duration: 10_000 });
+      } else {
+        toast.info("Cobros revisados", {
+          description: "Todo al día. Si había un cobro sin aplicar, la vigencia ya se actualizó.",
+        });
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudieron revisar los cobros. Intenta de nuevo.");
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   // Carga el domiciliado activo del socio y sus cobros
   useEffect(() => {
@@ -210,6 +265,7 @@ export function DirectDebitManageModal({
       const updated = await cancelDirectDebit(sub.id);
       setSub(updated);
       setDoneMessage("Domiciliado cancelado. Ya no se harán más cargos; el socio conserva la vigencia que ya pagó.");
+      setPhase("done");
       onChanged?.(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo cancelar. Intenta de nuevo.");
@@ -222,6 +278,13 @@ export function DirectDebitManageModal({
     label: sub?.status ?? "",
     className: "text-[#a0a0a0] border-[#5a5a5a]/50 bg-[#2a2a2a]",
   };
+
+  // N: avance del plan (cargos cobrados de los contratados)
+  const paidCount = charges.filter(
+    (c) => c.status === "processed" && c.paymentStatus === "approved",
+  ).length;
+  const planMonths = sub?.months ?? 0;
+  const planFinished = planMonths > 0 && paidCount >= planMonths;
 
   const alert = buildAlert(charges, semaphore); // N
 
@@ -240,7 +303,7 @@ export function DirectDebitManageModal({
           <button
             type="button"
             onClick={onClose}
-            disabled={working}
+            disabled={working || syncing}
             className="text-[#808080] hover:text-[#e31e24] disabled:opacity-40"
             aria-label="Cerrar"
           >
@@ -268,6 +331,15 @@ export function DirectDebitManageModal({
 
         {phase === "view" && sub && (
           <div className="space-y-4">
+            {/* N: plan completado */}
+            {planFinished && (
+              <div className="border border-[#00c853]/40 bg-[#00c853]/10 px-3 py-2.5 text-[11px] leading-relaxed text-[#b9f6ca]">
+                <p className="font-bold flex items-center gap-1.5">
+                  <CheckCircle2 size={13} /> Plan terminado · {paidCount} de {planMonths} cargos cobrados
+                </p>
+                <p className="mt-0.5">Ya no habrá más cargos. Ofrece renovar al socio antes de que venza.</p>
+              </div>
+            )}
             {/* N: aviso de cobros rechazados */}
             {alert && (
               <div
@@ -301,6 +373,12 @@ export function DirectDebitManageModal({
                 <span className="text-[#808080]">Próximo cargo</span>
                 <span className="text-[#e5e2e1] font-bold">{shortDate(sub.nextPaymentDate)}</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-[#808080]">Avance del plan</span>
+                <span className="text-[#e5e2e1] font-bold tabular-nums">
+                  {paidCount} de {planMonths} cargos
+                </span>
+              </div>
             </div>
 
             {/* N: historial de cobros */}
@@ -327,6 +405,16 @@ export function DirectDebitManageModal({
                 </ul>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => void handleSync()}
+              disabled={working || syncing}
+              className="w-full bg-[#0e0e0e] border border-[rgba(93,63,60,0.25)] text-[#e5e2e1] py-3 font-bold text-[10px] tracking-[1px] uppercase hover:border-[#5c8dff] hover:text-[#b8d4ff] disabled:opacity-50 inline-flex items-center justify-center gap-2"
+            >
+              <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
+              {syncing ? "Revisando cobros…" : "Revisar cobros"}
+            </button>
 
             <button
               type="button"
