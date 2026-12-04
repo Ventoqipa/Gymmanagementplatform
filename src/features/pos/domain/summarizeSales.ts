@@ -23,8 +23,10 @@ export function isRefundedSale(sale: PosSale): boolean {
   return salePaymentStatus(sale) === "REFUNDED";
 }
 
-/** NUEVO: CARD y TERMINAL_MP se reportan juntos como tarjeta */
-export function salePaymentMethodGroup(sale: PosSale): "CASH" | "CARD" | "QR" | "OTHER" {
+/** NUEVO: CARD y TERMINAL_MP se reportan juntos como tarjeta; DIRECT_DEBIT aparte */
+export function salePaymentMethodGroup(
+  sale: PosSale,
+): "CASH" | "CARD" | "QR" | "DIRECT_DEBIT" | "OTHER" {
   const raw = String(
     (sale as { method?: string; paymentMethod?: string }).method ??
       (sale as { paymentMethod?: string }).paymentMethod ??
@@ -33,6 +35,7 @@ export function salePaymentMethodGroup(sale: PosSale): "CASH" | "CARD" | "QR" | 
   if (raw === "CASH") return "CASH";
   if (raw === "CARD" || raw === "TERMINAL_MP") return "CARD";
   if (raw === "QR") return "QR";
+  if (raw === "DIRECT_DEBIT") return "DIRECT_DEBIT";
   return "OTHER";
 }
 
@@ -59,7 +62,7 @@ export type PosSalesBreakdown = {
   /** Ingresos reales (solo APPROVED) */
   income: PosReportBucket;
   /** Ingresos por método (solo APPROVED) */
-  byMethod: Record<"CASH" | "CARD" | "QR" | "OTHER", PosReportBucket>;
+  byMethod: Record<"CASH" | "CARD" | "QR" | "DIRECT_DEBIT" | "OTHER", PosReportBucket>;
   /** Ventas sin cobrar: PENDING, REJECTED, CANCELED, EXPIRED */
   unpaid: PosReportBucket;
   /** Devoluciones (REFUNDED) */
@@ -79,6 +82,7 @@ export function summarizePosSalesBreakdown(sales: PosSale[]): PosSalesBreakdown 
       CASH: byGroup("CASH"),
       CARD: byGroup("CARD"),
       QR: byGroup("QR"),
+      DIRECT_DEBIT: byGroup("DIRECT_DEBIT"),
       OTHER: byGroup("OTHER"),
     },
     unpaid: sumSales(sales.filter(isUnpaidSale)),

@@ -15,6 +15,7 @@ export const PAYMENT_METHOD: Record<string, string> = {
   CARD: "Tarjeta",
   CASH: "Efectivo",
   QR: "QR",
+  DIRECT_DEBIT: "Domiciliado",
 };
 
 export const MEMBERSHIP_CONCEPT: Record<string, string> = {

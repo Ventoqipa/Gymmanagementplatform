@@ -23,7 +23,8 @@ export function buildSubscriptionReceipt(
   createdIso?: string,
 ): PosTicketReceipt {
   const concept = input.concept ?? "MEMBERSHIP";
-  const label = subscriptionConceptLabel(concept);
+  const isDirectDebit = input.paymentMethod === "DIRECT_DEBIT";
+  const label = isDirectDebit ? "Cobro domiciliado" : subscriptionConceptLabel(concept);
   const periodSuffix = input.periodKey ? ` · ${input.periodKey}` : "";
   const lineName = `${label}${periodSuffix}`;
   const amount = input.amount;

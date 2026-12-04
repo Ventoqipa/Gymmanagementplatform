@@ -503,7 +503,6 @@ export default function Reports() {
               {activeBucket.count} transacciones en el rango
               {payerFilter !== "ALL" ? " · filtrado por cajero" : ""}
             </p>
-          </div>
 
             {/* N: desglose por método (solo pagado) */}
             {activeBucket.count > 0 && (
@@ -511,6 +510,8 @@ export default function Reports() {
                 Efectivo ${formatMoney(activeBreakdown.byMethod.CASH.total)} · Tarjeta $
                 {formatMoney(activeBreakdown.byMethod.CARD.total)} · QR $
                 {formatMoney(activeBreakdown.byMethod.QR.total)}
+                {activeBreakdown.byMethod.DIRECT_DEBIT.total > 0 &&
+                  ` · Domiciliado $${formatMoney(activeBreakdown.byMethod.DIRECT_DEBIT.total)}`}
               </p>
             )}
             {/* N: lo que no se cobró no suma */}
@@ -527,6 +528,7 @@ export default function Reports() {
                 {formatMoney(activeBreakdown.refunded.total)})
               </p>
             )}
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="bg-[#0e0e0e] border border-[rgba(93,63,60,0.1)] p-4 md:p-5">
