@@ -18,6 +18,7 @@ export const POS_API_PATHS = {
   subscriptionCancel: (id: string) => `/subscriptions/${encodeURIComponent(id)}/cancel`,
 
   subscriptionCard: (id: string) => `/subscriptions/${encodeURIComponent(id)}/card`,
+  directDebitRejected: "/direct-debit/rejected",
   subscriptionSync: (id: string) => `/subscriptions/${encodeURIComponent(id)}/sync`,
   subscriptionCharges: (id: string) => `/subscriptions/${encodeURIComponent(id)}/charges`, // N
   memberSubscription: (memberId: string) => `/members/${encodeURIComponent(memberId)}/subscription`,

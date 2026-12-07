@@ -28,6 +28,7 @@ import {
   FileText,
   ExternalLink,
   CreditCard,
+  AlertTriangle,
 } from "lucide-react";
 import { getSessionPayer } from "../core/auth/authStorage";
 import {
@@ -39,7 +40,8 @@ import { useAuth } from "../context/AuthContext";
 import { useAccessGatewayStatus } from "../context/AccessGatewayStatusContext";
 import { addMembershipPayment } from "../lib/demoStore";
 import { getGymPosService } from "../config/gymPosService";
-import { DirectDebitManageModal } from "@/features/pos/ui/DirectDebitManageModal";
+import { DirectDebitManageModal, buildAlert } from "@/features/pos/ui/DirectDebitManageModal";
+import { getDirectDebitCharges, getMemberDirectDebit } from "@/features/pos/api/subscriptionService";
 import {
   PosTicketModal,
   CheckoutModal, // N
@@ -965,6 +967,31 @@ export default function Members() {
     const member = members.find((m) => m.id === expandedMember);
     if (member) setMemberEditForm(memberToEditForm(member));
   }, [expandedMember]);
+
+// N: aviso de cobro rechazado del socio abierto (solo domiciliados)
+  const [expandedChargeAlert, setExpandedChargeAlert] =
+    useState<ReturnType<typeof buildAlert>>(null);
+  const [chargeAlertRefresh, setChargeAlertRefresh] = useState(0);
+
+  useEffect(() => {
+    setExpandedChargeAlert(null);
+    const member = members.find((m) => m.id === expandedMember);
+    if (!member?.isDirectDebit || isPendingCardAuthorization(member)) return;
+    let alive = true;
+    (async () => {
+      try {
+        const sub = await getMemberDirectDebit(member.id);
+        if (!alive || !sub?.mpPreapprovalId) return;
+        const res = await getDirectDebitCharges(sub.id);
+        if (alive) setExpandedChargeAlert(buildAlert(res.charges, res.summary?.semaphore));
+      } catch {
+        // si Mercado Pago no responde, simplemente no se muestra el aviso
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [expandedMember, chargeAlertRefresh]);
 
   const refreshMembersFromApi = async () => {
     if (!isAuthenticated) {
@@ -2813,6 +2840,24 @@ export default function Members() {
                                 })}`
                               : ""}
                           </p>
+                        ) : null}
+                        {/* N: cobro rechazado */}
+                        {member.isDirectDebit && expandedChargeAlert ? (
+                          <div
+                            className={`mb-4 border px-3 py-2.5 text-[11px] leading-relaxed ${
+                              expandedChargeAlert.level === "error"
+                                ? "border-[#e31e24]/50 bg-[#e31e24]/10 text-[#ffb4ae]"
+                                : "border-[#ffa726]/45 bg-[#ffa726]/10 text-[#ffcc80]"
+                            }`}
+                          >
+                            <p className="font-bold flex items-center gap-1.5">
+                              <AlertTriangle size={13} /> {expandedChargeAlert.title}
+                            </p>
+                            <p className="mt-0.5">{expandedChargeAlert.detail}</p>
+                            <p className="mt-0.5 opacity-80">
+                              Abre el botón Domiciliado para cambiar la tarjeta.
+                            </p>
+                          </div>
                         ) : null}
                         <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[rgba(93,63,60,0.1)]">
                           <div>
@@ -4911,7 +4956,10 @@ export default function Members() {
           memberName={manageDebitFor.memberName}
           defaultEmail={manageDebitFor.email}
           onClose={() => setManageDebitFor(null)}
-          onChanged={() => void refreshMembersFromApi()}
+          onChanged={() => {
+            void refreshMembersFromApi();
+            setChargeAlertRefresh((n) => n + 1);
+          }}
         />
       )}
 

@@ -110,3 +110,56 @@ export function syncDirectDebit(id: string) {
   return posPost<unknown>(config(), POS_API_PATHS.subscriptionSync(id), {});
 }
 
+/** N: datos del cobro rechazado más reciente (para el aviso). */
+export type RejectedChargeInfo = {
+  date: number | null;
+  /** true si Mercado Pago lo sigue reintentando */
+  retrying: boolean;
+  retryAttempt: number;
+  nextRetryDate: number | null;
+  reason: string;
+};
+
+const REJECT_REASON: Record<string, string> = {
+  cc_rejected_insufficient_amount: "fondos insuficientes",
+  cc_rejected_card_disabled: "tarjeta deshabilitada",
+  cc_rejected_bad_filled_security_code: "código de seguridad incorrecto",
+  cc_rejected_bad_filled_date: "fecha de vencimiento incorrecta",
+  cc_rejected_high_risk: "rechazado por seguridad del banco",
+  cc_rejected_call_for_authorize: "el banco pide autorizar el cargo",
+  cc_rejected_other_reason: "rechazado por el banco",
+};
+
+/**
+ * Devuelve el rechazo si el último cobro de Mercado Pago no pasó.
+ * Si después entró un cobro aprobado, regresa null y el aviso se quita solo.
+ */
+export function findRejectedCharge(
+  sub: DirectDebitSubscription | null | undefined,
+  data: DirectDebitCharges | null | undefined,
+): RejectedChargeInfo | null {
+  if (!sub || sub.status === "cancelled" || sub.status === "finished") return null;
+
+  // Los "scheduled" son cobros futuros: todavía no se intentan.
+  const tried = (data?.charges ?? []).filter((c) => c.status !== "scheduled");
+  if (tried.length === 0) return null;
+
+  const last = [...tried].sort((a, b) => (b.debitDate ?? 0) - (a.debitDate ?? 0))[0];
+  if (last.paymentStatus === "approved") return null;
+  if (last.paymentStatus !== "rejected" && last.status !== "recycling") return null;
+
+  return {
+    date: last.debitDate,
+    retrying: last.status === "recycling",
+    retryAttempt: last.retryAttempt ?? 0,
+    nextRetryDate: last.nextRetryDate,
+    reason: REJECT_REASON[last.paymentDetail ?? ""] ?? "rechazado por el banco",
+  };
+}
+
+/** Fecha en dd/mm/aaaa a partir de milisegundos. */
+export function formatChargeDate(ms: number | null | undefined): string {
+  if (!ms) return "";
+  const d = new Date(ms);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("es-MX");
+}
