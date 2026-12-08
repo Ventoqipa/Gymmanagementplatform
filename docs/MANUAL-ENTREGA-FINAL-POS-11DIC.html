@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Entrega final — Elite Gym 24/7 · POS · Mercado Pago · 11 dic 2026</title>
+  <style>
+    @page { size: Letter; margin: 14mm 13mm 14mm 13mm; }
+    :root { --red:#e31e24; --ink:#1a1a1a; --muted:#5a5a5a; --line:#e8e0df; --soft:#f7f4f3; --mp:#009ee3; --ok:#1a9c3c; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif; color:var(--ink); font-size:9.8pt; line-height:1.36; }
+    .page { page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+    h2 { font-size:14.5pt; color:var(--red); border-bottom:2px solid var(--red); padding-bottom:5px; margin:0 0 9px; }
+    h3 { font-size:11pt; margin:10px 0 5px; }
+    p { margin:0 0 6px; }
+    ul,ol { margin:0 0 7px; padding-left:1.15em; }
+    li { margin-bottom:2px; }
+    code { font-family:Menlo,Consolas,monospace; font-size:8pt; background:var(--soft); padding:1px 3px; }
+    .muted { color:var(--muted); }
+    .small { font-size:8.2pt; color:var(--muted); }
+    .cover { min-height:247mm; margin:-14mm -13mm; width:calc(100% + 26mm); padding:24mm 17mm; background:linear-gradient(155deg,#101418 0%,#1a2430 48%,#0e0e0e 100%); color:#fff; display:flex; flex-direction:column; justify-content:space-between; }
+    .badge { display:inline-block; background:var(--red); color:#fff; font-size:8pt; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:5px 9px; margin-bottom:12px; }
+    .cover-brand { font-size:10pt; letter-spacing:.26em; text-transform:uppercase; color:#8ec8e8; font-weight:700; }
+    .cover h1 { color:#fff; font-size:26pt; line-height:1.12; margin:12px 0 0; }
+    .cover .lead { color:#c3ccd2; font-size:11.5pt; max-width:38em; margin-top:12px; }
+    .cover-meta { border-top:1px solid rgba(255,255,255,.15); padding-top:11px; font-size:9pt; color:#a0a8ae; }
+    .cover-meta strong { color:#e8eef2; }
+    .footer-note { margin-top:10px; padding-top:6px; border-top:1px solid var(--line); font-size:7.5pt; color:var(--muted); }
+    .card { background:var(--soft); border:1px solid var(--line); padding:8px 10px; margin:6px 0; }
+    .mini-title { font-size:8pt; letter-spacing:.1em; text-transform:uppercase; color:var(--red); font-weight:700; margin-bottom:4px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; }
+    .ok { border-left:4px solid var(--ok); background:#f3faf5; padding:7px 9px; margin:7px 0; }
+    .info { border-left:4px solid var(--mp); background:#f0f8fd; padding:7px 9px; margin:7px 0; }
+    table { width:100%; border-collapse:collapse; margin:5px 0 8px; font-size:8.5pt; }
+    th,td { border:1px solid var(--line); padding:4px 6px; text-align:left; vertical-align:top; }
+    th { background:var(--soft); font-size:7.5pt; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+    .goal { display:grid; grid-template-columns:36px 1fr; gap:7px; align-items:start; border:1px solid var(--line); padding:6px 8px; margin-bottom:5px; }
+    .goal .id { background:var(--red); color:#fff; font-weight:800; text-align:center; padding:4px 0; font-size:8.5pt; }
+    .goal strong { display:block; }
+    .timeline { border-left:3px solid var(--red); margin:6px 0 6px 5px; padding-left:10px; }
+    .timeline .item { margin-bottom:7px; }
+    .timeline .when { font-size:7.5pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--red); }
+    .kpi { text-align:center; padding:8px 5px; border:1px solid var(--line); background:#fff; }
+    .kpi .n { font-size:16pt; font-weight:800; color:var(--red); line-height:1; }
+    .kpi .l { font-size:7.5pt; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-top:3px; }
+    .del { border:1px solid var(--line); padding:7px 9px; margin-bottom:5px; }
+    .del .tag { display:inline-block; font-size:7pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:var(--red); color:#fff; padding:2px 5px; margin:0 3px 3px 0; }
+    .del .tag.sb { background:var(--mp); }
+    .del .tag.ui { background:#333; }
+    .arch { width:100%; margin:4px 0 8px; }
+    .mod { font-family:Menlo,Consolas,monospace; font-size:7.5pt; }
+  </style>
+</head>
+<body>
+
+<section class="page">
+  <div class="cover">
+    <div>
+      <div class="badge">Reporte final · Análisis técnico</div>
+      <div class="cover-brand">Elite Gym 24/7 · Tanosi / Ventoqipa</div>
+      <h1>Entrega final<br/>POS · Mercado Pago</h1>
+      <p class="lead">
+        Análisis a fondo del carril de cobro entregado: arquitectura, flujos Point y domiciliación,
+        mapa de módulos, contratos API y plan de aceptación en sandbox.
+      </p>
+    </div>
+    <div class="cover-meta">
+      <p><strong>Repositorios:</strong> Gymmanagementplatform · POSAPIGateway</p>
+      <p><strong>Validación:</strong> Mercado Pago Sandbox + POS API de prueba</p>
+      <p><strong>Periodo de construcción:</strong> octubre – diciembre 2026</p>
+      <p><strong>Fecha de entrega:</strong> 11 de diciembre de 2026</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>1. Resumen y veredicto</h2>
+  <p>
+    Se construyó de punta a punta el <strong>carril de cobro</strong> del gimnasio: el módulo POS en React
+    habla solo con el POS API Gateway (PHP). El Gateway concentra Orders API (Point), Preapproval
+    (domiciliación), webhooks firmados, idempotencia, reembolsos, pendientes/void y la regla de
+    negocio “vigencia solo con pago APPROVED”.
+  </p>
+  <div class="three-col">
+    <div class="kpi"><div class="n">~25</div><div class="l">Commits POS API</div></div>
+    <div class="kpi"><div class="n">~23</div><div class="l">Commits Elite</div></div>
+    <div class="kpi"><div class="n">Sandbox</div><div class="l">Aceptación 11 dic</div></div>
+  </div>
+  <div class="ok">
+    Código en <code>main</code> de ambos repos. Aceptación con plan sandbox S1–S10 (API, estados, webhooks de prueba, UI).
+  </div>
+
+  <h3>Capas entregadas</h3>
+  <svg class="arch" viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+    <rect x="40" y="20" width="640" height="40" rx="3" fill="#111"/><text x="360" y="45" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Elite React — Miembros · POS UI · Reportes · Dashboard</text>
+    <rect x="40" y="75" width="640" height="40" rx="3" fill="#fff5f5" stroke="#e31e24" stroke-width="2"/><text x="360" y="100" text-anchor="middle" fill="#e31e24" font-size="13" font-weight="700">POS API Gateway PHP — Point · Sales · Subscriptions · Webhooks</text>
+    <rect x="40" y="130" width="300" height="40" rx="3" fill="#009ee3"/><text x="190" y="155" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Mercado Pago Sandbox</text>
+    <rect x="360" y="130" width="320" height="40" rx="3" fill="#f7f4f3" stroke="#ccc"/><text x="520" y="155" text-anchor="middle" fill="#333" font-size="12" font-weight="700">SQL Server — ventas · órdenes · domiciliados</text>
+    <path d="M360 60 V75" stroke="#e31e24" stroke-width="2"/><path d="M200 115 V130" stroke="#009ee3" stroke-width="2"/><path d="M520 115 V130" stroke="#999" stroke-width="2"/>
+  </svg>
+
+  <div class="card">
+    <div class="mini-title">Alcance entregado</div>
+    <ul>
+      <li>Integración React ↔ POS API (productos, checkout, suscripciones)</li>
+      <li>Point: terminals, point-order, payment-status, cancel, refund, pending, void</li>
+      <li>Webhook único firmado: <code>order</code> + <code>subscription_*</code></li>
+      <li>Domiciliación: alta, cargos, sync, cambio/cancelación de tarjeta, rechazados</li>
+      <li>Renovación: Elite extiende vigencia solo con APPROVED; avisa <code>subscription-applied</code></li>
+      <li>Ticket brand/MSI; reportes y dashboard solo ventas pagadas</li>
+    </ul>
+  </div>
+  <div class="footer-note">Elite Gym 24/7 · Entrega final · 11 dic 2026 · POS / Point / Sandbox</div>
+</section>
+
+<section class="page">
+  <h2>2. Mapa de módulos (análisis)</h2>
+  <div class="two-col">
+    <div class="card">
+      <div class="mini-title">POSAPIGateway (PHP)</div>
+      <p class="mod">Controllers/</p>
+      <ul class="small">
+        <li><code>PointPaymentController</code> — Point + webhook + refund/void/pending</li>
+        <li><code>SubscriptionController</code> — preapproval, card, charges, sync, rejected</li>
+        <li><code>SaleController</code> — checkout, subscription sale, subscription-applied</li>
+        <li><code>ProductController</code> — CRUD (+ workarounds POST en IIS)</li>
+      </ul>
+      <p class="mod">Services/</p>
+      <ul class="small">
+        <li><code>MercadoPagoSubscriptionClient</code> — preapproval API</li>
+        <li><code>DirectDebitChargeService</code> — webhook cargos + sync</li>
+        <li><code>DirectDebitSaleService</code> — venta asociada al cargo</li>
+        <li><code>CatalogMembershipClient</code> — avisar catálogo / vigencia</li>
+      </ul>
+      <p class="mod">Repositories/</p>
+      <ul class="small">
+        <li><code>PointOrderRepository</code> · <code>SaleRepository</code> · <code>SubscriptionRepository</code> · <code>ProductRepository</code></li>
+      </ul>
+      <p class="mod">scripts/</p>
+      <ul class="small">
+        <li><code>sync-direct-debits.php</code> — sync diario con lock</li>
+        <li>SQL: tablas Point, subscriptions, charges, migrations</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="mini-title">Gymmanagementplatform (React)</div>
+      <p class="mod">src/features/pos/</p>
+      <ul class="small">
+        <li><code>api/pointPaymentService.ts</code> — terminals, order, status, cancel, refund, void, pending</li>
+        <li><code>api/subscriptionService.ts</code> — create/get/cancel/card/charges/sync/rejected</li>
+        <li><code>ui/CheckoutModal.tsx</code> — terminal, estados, MSI</li>
+        <li><code>ui/PendingPaymentsPanel.tsx</code></li>
+        <li><code>ui/DirectDebitModal.tsx</code> · <code>DirectDebitManageModal.tsx</code></li>
+        <li><code>ui/PosTicketModal.tsx</code> — brand + installments</li>
+        <li><code>application/posService.ts</code> · repositorios REST/hybrid</li>
+      </ul>
+      <p class="mod">App</p>
+      <ul class="small">
+        <li><code>Members.tsx</code> — renovación Point, gate/gestión domiciliado, alertas</li>
+        <li><code>Reports.tsx</code> · <code>Dashboard.tsx</code> — solo pagadas; método débito</li>
+        <li><code>RefundSaleModal.tsx</code></li>
+        <li><code>gymPosService.ts</code> — fachada gym → POS</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Contrato de estados de pago</h3>
+  <svg class="arch" viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+    <rect x="20" y="55" width="90" height="36" rx="3" fill="#f7f4f3" stroke="#999"/><text x="65" y="77" text-anchor="middle" font-size="10" font-weight="700">PENDING</text>
+    <path d="M115 73 H155" stroke="#333" stroke-width="1.5" marker-end="url(#m)"/>
+    <rect x="160" y="55" width="100" height="36" rx="3" fill="#e8f6fc" stroke="#009ee3"/><text x="210" y="77" text-anchor="middle" font-size="10" font-weight="700" fill="#006a9a">AT_TERMINAL</text>
+    <path d="M265 73 H300" stroke="#333" stroke-width="1.5" marker-end="url(#m)"/>
+    <rect x="305" y="55" width="100" height="36" rx="3" fill="#fff8e8" stroke="#c9a227"/><text x="355" y="77" text-anchor="middle" font-size="10" font-weight="700">PROCESSING</text>
+    <path d="M410 50 H450" stroke="#1a9c3c" stroke-width="1.5" marker-end="url(#mg)"/>
+    <path d="M410 73 H450" stroke="#e31e24" stroke-width="1.5" marker-end="url(#mr)"/>
+    <path d="M410 96 H450" stroke="#5a5a5a" stroke-width="1.5" marker-end="url(#mk)"/>
+    <rect x="455" y="20" width="100" height="32" rx="3" fill="#e9f7ee" stroke="#1a9c3c"/><text x="505" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#1a9c3c">APPROVED</text>
+    <rect x="455" y="58" width="100" height="32" rx="3" fill="#fff5f5" stroke="#e31e24"/><text x="505" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="#e31e24">REJECTED</text>
+    <rect x="455" y="96" width="110" height="32" rx="3" fill="#f0f0f0" stroke="#888"/><text x="510" y="116" text-anchor="middle" font-size="9" font-weight="700">CANCELED/EXPIRED</text>
+    <path d="M560 36 H600" stroke="#e31e24" stroke-width="1.5" marker-end="url(#mr)"/>
+    <rect x="605" y="20" width="95" height="32" rx="3" fill="#fff" stroke="#e31e24"/><text x="652" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#e31e24">REFUNDED</text>
+    <defs>
+      <marker id="m" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6 Z" fill="#333"/></marker>
+      <marker id="mg" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6 Z" fill="#1a9c3c"/></marker>
+      <marker id="mr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6 Z" fill="#e31e24"/></marker>
+      <marker id="mk" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6 Z" fill="#5a5a5a"/></marker>
+    </defs>
+  </svg>
+  <p class="small">Fuente de verdad del estado final: webhook firmado + sync de orden. La UI puede hacer poll a <code>payment-status</code> mientras espera.</p>
+  <div class="footer-note">Elite Gym 24/7 · Entrega final · 11 dic 2026 · POS / Point / Sandbox</div>
+</section>
+
+<section class="page">
+  <h2>3. Flujo Point (secuencia)</h2>
+  <svg class="arch" viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="60" y="18" font-size="9" font-weight="700">Cajero/UI</text>
+    <text x="200" y="18" font-size="9" font-weight="700">POS API</text>
+    <text x="360" y="18" font-size="9" font-weight="700">Mercado Pago</text>
+    <text x="540" y="18" font-size="9" font-weight="700">Terminal / Webhook</text>
+    <line x1="70" y1="28" x2="70" y2="300" stroke="#ddd"/><line x1="210" y1="28" x2="210" y2="300" stroke="#ddd"/><line x1="380" y1="28" x2="380" y2="300" stroke="#ddd"/><line x1="560" y1="28" x2="560" y2="300" stroke="#ddd"/>
+
+    <text x="20" y="50" font-size="8" fill="#888">1</text>
+    <line x1="70" y1="48" x2="200" y2="48" stroke="#e31e24" stroke-width="1.5"/><polygon points="200,48 192,44 192,52" fill="#e31e24"/>
+    <text x="135" y="42" text-anchor="middle" font-size="8">POST sales/{id}/point-order</text>
+
+    <text x="20" y="78" font-size="8" fill="#888">2</text>
+    <text x="210" y="72" font-size="8">valida monto · X-Idempotency-Key</text>
+
+    <text x="20" y="106" font-size="8" fill="#888">3</text>
+    <line x1="210" y1="100" x2="370" y2="100" stroke="#009ee3" stroke-width="1.5"/><polygon points="370,100 362,96 362,104" fill="#009ee3"/>
+    <text x="290" y="94" text-anchor="middle" font-size="8">POST /v1/orders (point)</text>
+
+    <text x="20" y="134" font-size="8" fill="#888">4</text>
+    <line x1="380" y1="128" x2="550" y2="128" stroke="#009ee3" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="550,128 542,124 542,132" fill="#009ee3"/>
+    <text x="465" y="122" text-anchor="middle" font-size="8">empuja monto a terminal PDV</text>
+
+    <text x="20" y="162" font-size="8" fill="#888">5</text>
+    <text x="560" y="158" font-size="8">socio paga (contado/MSI)</text>
+
+    <text x="20" y="190" font-size="8" fill="#888">6</text>
+    <line x1="550" y1="184" x2="390" y2="184" stroke="#009ee3" stroke-width="1.5"/><polygon points="390,184 398,180 398,188" fill="#009ee3"/>
+    <text x="470" y="178" text-anchor="middle" font-size="8">resultado orden</text>
+
+    <text x="20" y="218" font-size="8" fill="#888">7</text>
+    <line x1="380" y1="212" x2="220" y2="212" stroke="#009ee3" stroke-width="1.5" stroke-dasharray="4 2"/><polygon points="220,212 228,208 228,216" fill="#009ee3"/>
+    <text x="300" y="206" text-anchor="middle" font-size="8">webhook order.* firmado</text>
+
+    <text x="20" y="246" font-size="8" fill="#888">8</text>
+    <text x="210" y="240" font-size="8">valida firma · syncOrder · APPROVED</text>
+
+    <text x="20" y="274" font-size="8" fill="#888">9</text>
+    <line x1="70" y1="268" x2="200" y2="268" stroke="#999" stroke-width="1.2"/><polygon points="200,268 192,264 192,272" fill="#999"/>
+    <text x="135" y="262" text-anchor="middle" font-size="8">GET payment-status (poll)</text>
+
+    <text x="20" y="298" font-size="8" fill="#888">10</text>
+    <line x1="210" y1="292" x2="80" y2="292" stroke="#1a9c3c" stroke-width="1.5"/><polygon points="80,292 88,288 88,296" fill="#1a9c3c"/>
+    <text x="145" y="286" text-anchor="middle" font-size="8">UI: ticket + brand/MSI</text>
+  </svg>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="mini-title">Reglas implementadas</div>
+      <ul class="small">
+        <li>Monto desde venta en BD, no desde el browser</li>
+        <li>Idempotency key → no doble orden</li>
+        <li>Firma <code>x-signature</code> del webhook</li>
+        <li>Venta ya APPROVED: no crea otro cobro</li>
+        <li>Refund restaura stock; pending/void para intentos abiertos</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="mini-title">Endpoints Point</div>
+      <ul class="small">
+        <li><code>GET /payment-terminals</code></li>
+        <li><code>POST /sales/{id}/point-order</code></li>
+        <li><code>GET /sales/{id}/payment-status</code></li>
+        <li><code>POST .../point-cancel</code> · <code>point-refund</code></li>
+        <li><code>GET /sales/pending-payments</code> · <code>POST .../void</code></li>
+        <li><code>GET /sales/point-transactions</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">Elite Gym 24/7 · Entrega final · 11 dic 2026 · POS / Point / Sandbox</div>
+</section>
+
+<section class="page">
+  <h2>4. Flujo domiciliación (análisis)</h2>
+  <svg class="arch" viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+    <rect x="20" y="30" width="130" height="50" rx="3" fill="#111"/><text x="85" y="50" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Miembros UI</text><text x="85" y="66" text-anchor="middle" fill="#aaa" font-size="8">DirectDebitModal</text>
+    <path d="M155 55 H195" stroke="#e31e24" stroke-width="1.5"/><polygon points="195,55 187,51 187,59" fill="#e31e24"/>
+    <rect x="200" y="30" width="150" height="50" rx="3" fill="#fff5f5" stroke="#e31e24"/><text x="275" y="50" text-anchor="middle" fill="#e31e24" font-size="10" font-weight="700">Subscription API</text><text x="275" y="66" text-anchor="middle" fill="#666" font-size="8">POST /subscriptions</text>
+    <path d="M355 55 H395" stroke="#009ee3" stroke-width="1.5"/><polygon points="395,55 387,51 387,59" fill="#009ee3"/>
+    <rect x="400" y="30" width="140" height="50" rx="3" fill="#009ee3"/><text x="470" y="50" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">MP Preapproval</text><text x="470" y="66" text-anchor="middle" fill="#e8f6fc" font-size="8">card token sandbox</text>
+    <path d="M545 55 H585" stroke="#009ee3" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="585,55 577,51 577,59" fill="#009ee3"/>
+    <rect x="590" y="30" width="110" height="50" rx="3" fill="#e8f6fc" stroke="#009ee3"/><text x="645" y="50" text-anchor="middle" fill="#006a9a" font-size="9" font-weight="700">authorized</text><text x="645" y="66" text-anchor="middle" fill="#666" font-size="8">cargos mensuales</text>
+
+    <rect x="200" y="120" width="150" height="50" rx="3" fill="#f0f8fd" stroke="#009ee3"/><text x="275" y="140" text-anchor="middle" fill="#006a9a" font-size="10" font-weight="700">Webhook</text><text x="275" y="156" text-anchor="middle" fill="#666" font-size="8">subscription_*</text>
+    <path d="M470 85 V120" stroke="#009ee3" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <path d="M275 170 V195" stroke="#333" stroke-width="1.2"/>
+    <rect x="200" y="195" width="150" height="40" rx="3" fill="#f7f4f3" stroke="#ccc"/><text x="275" y="220" text-anchor="middle" font-size="9" font-weight="700">DirectDebitChargeService</text>
+
+    <rect x="380" y="195" width="140" height="40" rx="3" fill="#e9f7ee" stroke="#1a9c3c"/><text x="450" y="212" text-anchor="middle" font-size="9" font-weight="700" fill="#1a9c3c">+1 mes vigencia</text><text x="450" y="226" text-anchor="middle" font-size="7.5" fill="#666">por cargo APPROVED</text>
+    <path d="M355 215 H375" stroke="#1a9c3c" stroke-width="1.2"/>
+
+    <rect x="540" y="120" width="160" height="50" rx="3" fill="#fff8e8" stroke="#c9a227"/><text x="620" y="140" text-anchor="middle" font-size="9" font-weight="700">sync-direct-debits.php</text><text x="620" y="156" text-anchor="middle" font-size="8" fill="#666">cron diario · lock file</text>
+    <path d="M620 170 V195" stroke="#c9a227" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <path d="M540 215 H355" stroke="#c9a227" stroke-width="1.2" stroke-dasharray="3 2"/>
+  </svg>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="mini-title">Estados del domiciliado</div>
+      <p class="small"><code>creating → pending → authorized → finished</code> · también <code>paused / cancelled / failed</code></p>
+      <p class="small">Cancelación: pasa al socio a pago directo. Cambio de tarjeta: <code>POST .../card</code> con nuevo <code>cardTokenId</code>.</p>
+    </div>
+    <div class="card">
+      <div class="mini-title">API domiciliación</div>
+      <ul class="small">
+        <li><code>POST /subscriptions</code> · <code>GET /subscriptions/{id}</code></li>
+        <li><code>POST .../cancel</code> · <code>POST .../card</code></li>
+        <li><code>GET .../charges</code> · <code>POST .../sync</code></li>
+        <li><code>GET /members/{id}/subscription</code></li>
+        <li><code>GET /direct-debit/rejected</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="info">
+    Un solo endpoint de webhook (<code>POST /api/v1/webhooks/mercadopago</code>) enruta <code>order</code> a Point y
+    <code>subscription_authorized_payment</code> / <code>subscription_preapproval</code> a domiciliación.
+  </div>
+  <div class="footer-note">Elite Gym 24/7 · Entrega final · 11 dic 2026 · POS / Point / Sandbox</div>
+</section>
+
+<section class="page">
+  <h2>5. Renovación y reportes</h2>
+  <h3>Renovación de membresía con Point</h3>
+  <svg class="arch" viewBox="0 0 720 140" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+    <rect x="15" y="40" width="120" height="50" rx="3" fill="#111"/><text x="75" y="70" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Miembros</text>
+    <path d="M140 65 H175" stroke="#e31e24"/><polygon points="175,65 167,61 167,69" fill="#e31e24"/>
+    <rect x="180" y="40" width="130" height="50" rx="3" fill="#fff5f5" stroke="#e31e24"/><text x="245" y="60" text-anchor="middle" fill="#e31e24" font-size="9" font-weight="700">checkout + Point</text><text x="245" y="76" text-anchor="middle" fill="#666" font-size="8">sale PENDING</text>
+    <path d="M315 65 H350" stroke="#009ee3"/><polygon points="350,65 342,61 342,69" fill="#009ee3"/>
+    <rect x="355" y="40" width="120" height="50" rx="3" fill="#e9f7ee" stroke="#1a9c3c"/><text x="415" y="60" text-anchor="middle" fill="#1a9c3c" font-size="9" font-weight="700">APPROVED</text><text x="415" y="76" text-anchor="middle" fill="#666" font-size="8">webhook/status</text>
+    <path d="M480 65 H515" stroke="#1a9c3c"/><polygon points="515,65 507,61 507,69" fill="#1a9c3c"/>
+    <rect x="520" y="40" width="180" height="50" rx="3" fill="#f7f4f3" stroke="#ccc"/><text x="610" y="60" text-anchor="middle" font-size="9" font-weight="700">extiende vigencia</text><text x="610" y="76" text-anchor="middle" fill="#666" font-size="8">POST .../subscription-applied</text>
+  </svg>
+  <p class="small">Si el status no es APPROVED, Elite no alarga la membresía. El POS registra que la vigencia ya se aplicó para no duplicar.</p>
+
+  <h3>Reportes limpios</h3>
+  <ul>
+    <li>Dashboard e ingresos del día: solo ventas pagadas.</li>
+    <li>Exportaciones / detalle: mismo filtro.</li>
+    <li>Débito directo aparece como método propio.</li>
+    <li>Reembolso desde detalle de venta de tarjeta aprobada (<code>RefundSaleModal</code> → <code>point-refund</code>).</li>
+  </ul>
+
+  <h3>Línea de construcción (síntesis)</h3>
+  <div class="timeline">
+    <div class="item"><div class="when">Oct 6–15</div><strong>Base POS API + módulo React</strong><p class="small">Endpoints, config, checkout inicial Point.</p></div>
+    <div class="item"><div class="when">Oct 21–27</div><strong>Hardening Point</strong><p class="small">Idempotencia, firma webhook, anti doble cobro, pending/void, recuperación de checkout.</p></div>
+    <div class="item"><div class="when">Oct 29–30</div><strong>Renovación post-pago</strong><p class="small">Vigencia condicionada a APPROVED + subscription-applied.</p></div>
+    <div class="item"><div class="when">Nov 5–19</div><strong>Domiciliación + refunds + MSI ticket</strong><p class="small">Preapproval, charges, card update, refund+stock, brand/installments, reportes paid-only.</p></div>
+    <div class="item"><div class="when">Nov 23 – Dic 7</div><strong>Operación domiciliados</strong><p class="small">1 mes por cargo, fin de plan, sync diario, rechazados, alertas UI, progreso de plan.</p></div>
+  </div>
+  <div class="footer-note">Elite Gym 24/7 · Entrega final · 11 dic 2026 · POS / Point / Sandbox</div>
+</section>
+
+<section class="page">
+  <h2>6. Entregables E1–E8 y aceptación sandbox</h2>
+
+  <div class="del"><span class="tag">E1</span><span class="tag sb">Sandbox</span><span class="tag ui">UI</span><strong> Elite ↔ POS API</strong><p class="small">Health, productos, checkout. Evidencia: JSON + pantallas POS.</p></div>
+  <div class="del"><span class="tag">E2</span><span class="tag sb">Sandbox</span><strong> Point orden/estados</strong><p class="small">point-order + payment-status + webhook order. Estados PENDING→APPROVED/REJECTED/…</p></div>
+  <div class="del"><span class="tag">E3</span><span class="tag sb">Sandbox</span><strong> Idempotencia</strong><p class="small">Reintento no duplica cobro/orden.</p></div>
+  <div class="del"><span class="tag">E4</span><span class="tag ui">UI</span><span class="tag sb">Sandbox</span><strong> Pendientes + void</strong><p class="small">Panel + anulación de venta no pagada.</p></div>
+  <div class="del"><span class="tag">E5</span><span class="tag ui">UI</span><span class="tag sb">Sandbox</span><strong> Renovación condicionada</strong><p class="small">PENDING no extiende; APPROVED sí + subscription-applied.</p></div>
+  <div class="del"><span class="tag">E6</span><span class="tag sb">Sandbox</span><span class="tag ui">UI</span><strong> Domiciliación</strong><p class="small">Alta, charges, sync, card, cancel, rejected.</p></div>
+  <div class="del"><span class="tag">E7</span><span class="tag sb">Sandbox</span><strong> Refund + stock</strong><p class="small">point-refund → REFUNDED y stock.</p></div>
+  <div class="del"><span class="tag">E8</span><span class="tag ui">UI</span><strong> Ticket / reportes</strong><p class="small">Brand/MSI; solo ventas pagadas; método débito.</p></div>
+
+  <table>
+    <thead><tr><th>ID</th><th>Caso sandbox</th><th>Esperado</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>Health + venta de prueba</td><td>API OK; venta creada</td></tr>
+      <tr><td>S2</td><td>point-order sandbox</td><td>Orden / PENDING</td></tr>
+      <tr><td>S3</td><td>APPROVED</td><td>Pagada + ticket; renovación extiende</td></tr>
+      <tr><td>S4</td><td>REJECTED / EXPIRED</td><td>Sin pagado; reintento o void</td></tr>
+      <tr><td>S5</td><td>Doble point-order</td><td>Sin doble cobro</td></tr>
+      <tr><td>S6</td><td>Pendientes + void</td><td>Lista + cierre</td></tr>
+      <tr><td>S7</td><td>Preapproval + UI</td><td>Alta / cancel / card</td></tr>
+      <tr><td>S8</td><td>Cargo rechazado</td><td>Aviso/filtro Miembros</td></tr>
+      <tr><td>S9</td><td>point-refund</td><td>REFUNDED + stock</td></tr>
+      <tr><td>S10</td><td>Reportes</td><td>Solo pagadas; brand/MSI</td></tr>
+    </tbody>
+  </table>
+  <div class="footer-note">Elite Gym 24/7 · Entrega final · 11 dic 2026 · POS / Point / Sandbox</div>
+</section>
+
+<section class="page">
+  <h2>7. Checklist, objetivos y cierre</h2>
+  <table>
+    <thead><tr><th>Ítem</th><th>Estado</th><th>Validación</th></tr></thead>
+    <tbody>
+      <tr><td>E1 Integración Elite ↔ POS</td><td>Entregado</td><td>S1</td></tr>
+      <tr><td>E2 Point orden/estados</td><td>Entregado</td><td>S2–S4</td></tr>
+      <tr><td>E3 Idempotencia</td><td>Entregado</td><td>S5</td></tr>
+      <tr><td>E4 Pendientes + void</td><td>Entregado</td><td>S6</td></tr>
+      <tr><td>E5 Renovación post-APPROVED</td><td>Entregado</td><td>S3–S4</td></tr>
+      <tr><td>E6 Domiciliación sandbox</td><td>Entregado</td><td>S7–S8</td></tr>
+      <tr><td>E7 Reembolsos + stock</td><td>Entregado</td><td>S9</td></tr>
+      <tr><td>E8 Ticket / reportes</td><td>Entregado</td><td>S10</td></tr>
+    </tbody>
+  </table>
+
+  <div class="goal"><div class="id">O1</div><div><strong>POS desacoplado</strong>Elite cobra vía contrato POS; tokens solo en servidor.</div></div>
+  <div class="goal"><div class="id">O2</div><div><strong>Point sandbox</strong>Orden, estados y webhook de prueba.</div></div>
+  <div class="goal"><div class="id">O3</div><div><strong>MSI / ticket</strong>Total único; cuotas y brand informativos.</div></div>
+  <div class="goal"><div class="id">O4</div><div><strong>Recuperación</strong>Pendientes + void sin doble cobro.</div></div>
+  <div class="goal"><div class="id">O5</div><div><strong>Renovaciones</strong>Vigencia solo con APPROVED.</div></div>
+  <div class="goal"><div class="id">O6</div><div><strong>Domiciliación</strong>Flujos UI/API sandbox completos + sync.</div></div>
+  <div class="goal"><div class="id">O7</div><div><strong>Reembolsos</strong>Refund + stock en prueba.</div></div>
+  <div class="goal"><div class="id">O8</div><div><strong>Números limpios</strong>Reportes solo ventas pagadas.</div></div>
+
+  <div class="ok" style="margin-top:8px">
+    Al <strong>11 de diciembre de 2026</strong> se da por <strong>entregado</strong> el alcance POS / Point /
+    domiciliación / reembolsos / reportes, con código en <code>main</code> y aceptación según sandbox S1–S10.
+  </div>
+  <p class="muted" style="margin-top:10px">Referencia: <code>docs/MANUAL-MERCADOPAGO-POINT-POS.pdf</code> · README POSAPIGateway</p>
+  <div class="footer-note">Elite Gym 24/7 · Entrega final · 11 dic 2026 · POS / Point / Sandbox</div>
+</section>
+
+</body>
+</html>

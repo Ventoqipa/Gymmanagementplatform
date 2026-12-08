@@ -10,6 +10,7 @@ node_modules
 
 # Credenciales DocsEG en Neubox (copiar desde .example)
 public/docs-proxy.local.php
+dist/docs-proxy.local.php
 
 # Logs
 logs

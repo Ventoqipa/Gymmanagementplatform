@@ -436,13 +436,13 @@ function MemberExpiryIndicator({
     : `Vigencia: ${meta.label}. Periodo membresía ~${pct}% transcurrido (alta → renovación).`;
 
   const pill = (
-    <span
+      <span
       className={`inline-flex items-center w-fit max-w-full px-2 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wide leading-tight shrink-0 ${urgencyPillClass(
-        meta.level
-      )}`}
-    >
-      {meta.label}
-    </span>
+          meta.level
+        )}`}
+      >
+        {meta.label}
+      </span>
   );
 
   const progressBlock = (
@@ -1193,19 +1193,19 @@ export default function Members() {
     const qPhoneDigits = normalizePhoneDigits(searchTerm);
 
     return members.filter((member) => {
-      const addr = (member.address ?? "").toLowerCase();
-      const emailLower = (member.email ?? "").toLowerCase();
-      const phoneDigits = normalizePhoneDigits(member.phone ?? "");
-      const fullName = memberFullName(member).toLowerCase();
+    const addr = (member.address ?? "").toLowerCase();
+    const emailLower = (member.email ?? "").toLowerCase();
+    const phoneDigits = normalizePhoneDigits(member.phone ?? "");
+    const fullName = memberFullName(member).toLowerCase();
 
       return (
-        fullName.includes(q) ||
-        member.firstName.toLowerCase().includes(q) ||
-        member.lastName.toLowerCase().includes(q) ||
-        member.id.toLowerCase().includes(q) ||
-        (emailLower && emailLower.includes(q)) ||
-        (member.phone ?? "").toLowerCase().replace(/\s/g, "").includes(qCompact) ||
-        (qPhoneDigits.length >= 4 && phoneDigits.includes(qPhoneDigits)) ||
+      fullName.includes(q) ||
+      member.firstName.toLowerCase().includes(q) ||
+      member.lastName.toLowerCase().includes(q) ||
+      member.id.toLowerCase().includes(q) ||
+      (emailLower && emailLower.includes(q)) ||
+      (member.phone ?? "").toLowerCase().replace(/\s/g, "").includes(qCompact) ||
+      (qPhoneDigits.length >= 4 && phoneDigits.includes(qPhoneDigits)) ||
         addr.includes(q)
       );
     });
@@ -1666,7 +1666,7 @@ export default function Members() {
         memberName: memberFullName(member),
         amount,
         concept: "RENEWAL",
-        method: paymentForm.method,
+      method: paymentForm.method,
         periodKey: paymentForm.periodKey,
         localFallback: false,
       });
@@ -2123,7 +2123,7 @@ export default function Members() {
         });
         if (!res.ok) throw new Error(res.message || "El catálogo no respondió.");
         member = {
-          ...row,
+            ...row,
           ...res.member,
           phone: row.phone,
           emergencyPhone: row.emergencyPhone,
@@ -2154,7 +2154,7 @@ export default function Members() {
         directDebit: newMemberForm.directDebit,
       });
       toast.success("Miembro registrado y cobro sincronizado", {
-        description:
+            description:
           posTotal > 0
             ? `${f.fullName} · Total $${posTotal.toFixed(2)}`
             : `${f.fullName} · Sin cobro POS en esta alta`,
@@ -2306,11 +2306,11 @@ export default function Members() {
     const fullName = memberFullName(row);
     setPendingFaceIdCatalog(null);
     setWizardMember(row);
-    setMembers((prev) => {
+      setMembers((prev) => {
       const next = prev.map((m) => (m.id === row.id ? row : m));
-      saveMembers(next);
-      return next;
-    });
+        saveMembers(next);
+        return next;
+      });
     setCreatedMemberSummary((prev) =>
       prev
         ? { ...prev, faceIdEnrolled: Boolean(row.faceIdEnrolled) }
@@ -2327,7 +2327,7 @@ export default function Members() {
           },
     );
     setFilterExpiry("ALL");
-    setSearchTerm("");
+      setSearchTerm("");
     setAddMemberStep(4);
     toast.success("Alta completada", {
       description: `${fullName} · ${row.id}`,
@@ -2475,18 +2475,18 @@ export default function Members() {
 
         {/* Search and vigencia filters */}
         <div className="space-y-4 mb-6">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#808080]" size={16} />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Nombre, ID, WhatsApp o correo..."
-              className="w-full bg-[#131313] border border-[rgba(93,63,60,0.2)] text-[#e5e2e1] pl-10 pr-4 py-2.5 focus:border-[#e31e24] focus:outline-none transition-colors font-['Space_Grotesk',sans-serif] text-[12px]"
-            />
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#808080]" size={16} />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Nombre, ID, WhatsApp o correo..."
+                className="w-full bg-[#131313] border border-[rgba(93,63,60,0.2)] text-[#e5e2e1] pl-10 pr-4 py-2.5 focus:border-[#e31e24] focus:outline-none transition-colors font-['Space_Grotesk',sans-serif] text-[12px]"
+              />
           </div>
 
           <div>
@@ -2613,7 +2613,7 @@ export default function Members() {
                       aria-hidden
                     >
                       {memberInitials(member)}
-                    </div>
+                  </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 min-w-0 mb-0.5">
                         <span className="text-[#e5e2e1] text-[14px] font-bold truncate">
@@ -2621,16 +2621,16 @@ export default function Members() {
                         </span>
                       </div>
                       <span className="text-[#e5e2e1] text-[10px] font-mono tracking-tight truncate block" title={member.phone}>
-                        {member.phone}
-                      </span>
-                      {member.email ? (
+                      {member.phone}
+                    </span>
+                    {member.email ? (
                         <span className="text-[#808080] text-[9px] truncate block" title={member.email}>
-                          {member.email}
-                        </span>
-                      ) : (
-                        <span className="text-[#5a5a5a] text-[9px]">Sin correo</span>
-                      )}
-                    </div>
+                        {member.email}
+                      </span>
+                    ) : (
+                      <span className="text-[#5a5a5a] text-[9px]">Sin correo</span>
+                    )}
+                  </div>
                   </div>
                  
                   <div className="col-span-2 flex flex-col justify-center gap-0.5">
@@ -2888,41 +2888,41 @@ export default function Members() {
                         <div className="w-full min-w-0 bg-[#2a2a2a] border border-[rgba(93,63,60,0.05)] p-5 sm:p-6 flex flex-col">
                           <p className="text-[#e31e24] text-[10px] font-bold tracking-[2px] mb-4 inline-flex items-center gap-2">
                             <ScanFace size={14} />
-                            SEC_ENROLLMENT
-                          </p>
+                          SEC_ENROLLMENT
+                        </p>
                           <div className="flex-1 flex flex-col justify-center space-y-3">
                             <div className="flex items-center justify-between gap-3 rounded border border-[rgba(93,63,60,0.12)] bg-[#0e0e0e] px-3 py-2.5">
                               <span className="text-[#808080] text-[10px]">FACE_ID_STATUS</span>
-                              <span
+                            <span
                                 className={`text-[11px] font-bold ${
                                   member.faceIdEnrolled ? "text-[#00ff00]" : "text-[#ffa500]"
                                 }`}
                               >
                                 {member.faceIdEnrolled ? "ENROLLED" : "PENDIENTE"}
-                              </span>
-                            </div>
+                            </span>
+                          </div>
                             {member.faceIdTemplateId ? (
                               <div className="rounded border border-[rgba(93,63,60,0.12)] bg-[#0e0e0e] px-3 py-2.5">
                                 <p className="text-[#808080] text-[10px] mb-1">TEMPLATE</p>
                                 <p className="text-[#a8a4a3] font-mono text-[9px] break-all leading-relaxed">
-                                  {member.faceIdTemplateId}
+                                {member.faceIdTemplateId}
                                 </p>
-                              </div>
+                            </div>
                             ) : null}
                             <div className="flex items-center justify-between gap-3 rounded border border-[rgba(93,63,60,0.12)] bg-[#0e0e0e] px-3 py-2.5">
                               <span className="text-[#808080] text-[10px]">ÚLT_SYNC</span>
                               <span className="text-[#e5e2e1] text-[11px] font-bold">
                                 {member.faceIdEnrolled ? "Activo" : "—"}
-                              </span>
-                            </div>
+                            </span>
                           </div>
                         </div>
+                      </div>
 
                         <div className="w-full min-w-0 bg-[#2a2a2a] border border-[rgba(93,63,60,0.05)] p-5 sm:p-6">
-                          <p className="text-[#e31e24] text-[10px] font-bold tracking-[2px] uppercase mb-4">
+                        <p className="text-[#e31e24] text-[10px] font-bold tracking-[2px] uppercase mb-4">
                             Estadísticas de actividad
-                          </p>
-                          <div className="space-y-4">
+                        </p>
+                        <div className="space-y-4">
                             <div className="rounded border border-[rgba(93,63,60,0.12)] bg-[#0e0e0e] px-3 py-2.5">
                               <p className="text-[#808080] text-[10px] mb-1">Visitas y asistencias</p>
                               <p className="text-[#e7bdb8] text-[12px] font-bold">Disponible pronto</p>
@@ -2930,10 +2930,10 @@ export default function Members() {
                                 El historial de asistencias se mostrará aquí cuando se active el
                                 registro permanente de accesos.
                               </p>
-                            </div>
-                            <div>
+                          </div>
+                          <div>
                               <p className="text-[#808080] text-[10px] mb-1">Miembro desde</p>
-                              <p className="text-[#e5e2e1] text-[14px] font-black">
+                            <p className="text-[#e5e2e1] text-[14px] font-black">
                                 {new Date(member.enrollmentDate).toLocaleDateString("es-MX", {
                                   year: "numeric",
                                   month: "short",
@@ -2966,7 +2966,7 @@ export default function Members() {
                                   }
                                   className="w-full bg-[#0e0e0e] border border-[rgba(93,63,60,0.2)] text-[#e5e2e1] px-3 py-2 text-[12px] focus:border-[#e31e24] focus:outline-none"
                                 />
-                              </div>
+                          </div>
                               <div>
                                 <label className="text-[#808080] text-[10px] uppercase block mb-1">Apellidos</label>
                                 <input
@@ -2979,8 +2979,8 @@ export default function Members() {
                                   }
                                   className="w-full bg-[#0e0e0e] border border-[rgba(93,63,60,0.2)] text-[#e5e2e1] px-3 py-2 text-[12px] focus:border-[#e31e24] focus:outline-none"
                                 />
-                              </div>
-                            </div>
+                          </div>
+                      </div>
                             <div>
                               <label className="text-[#808080] text-[10px] uppercase block mb-1">Correo</label>
                               <input
@@ -3098,7 +3098,7 @@ export default function Members() {
                                     ? memberEditForm.idDocumentFileName
                                     : "Documento del expediente"}
                                 </p>
-                              </div>
+                        </div>
                             ) : (
                               <p className="text-[#5a5a5a] text-[12px] mb-3">
                                 No hay documentos en el expediente. Sube una identificación u otro archivo.
@@ -3160,10 +3160,10 @@ export default function Members() {
                               )}
                             </div>
                           </div>
-                        </div>
-                      </div>
-                    )}
+                    </div>
                   </div>
+                )}
+              </div>
                 )}
               </div>
             );
@@ -3486,7 +3486,7 @@ export default function Members() {
                     Los cargos se domicilian a tarjeta; hoy no se registra cobro
                     en el POS.
                   </p>
-                </div>
+              </div>
               ) : null}
               {renewalPaymentDone ? (
                 <div className="rounded-sm border border-[#e31e24]/40 bg-[#e31e24]/10 px-3 py-2.5 text-[11px] text-[#ffb4ae] leading-relaxed">
@@ -3592,10 +3592,10 @@ export default function Members() {
               ) : null}
 
               <div className="mb-5 flex justify-between items-start gap-3">
-                <div className="min-w-0 flex-1 pr-2">
-                  <p className="text-[#e31e24] text-[10px] font-bold tracking-[2px] uppercase mb-2">
-                    Nuevo miembro
-                  </p>
+              <div className="min-w-0 flex-1 pr-2">
+                <p className="text-[#e31e24] text-[10px] font-bold tracking-[2px] uppercase mb-2">
+                  Nuevo miembro
+                </p>
                   <h3
                     id="add-member-title"
                     className="text-[#e5e2e1] text-[clamp(1.125rem,4vw,1.375rem)] font-black uppercase tracking-tight break-words"
@@ -3604,20 +3604,20 @@ export default function Members() {
                     {addMemberStep === 2 && "Suscripción y membresía"}
                     {addMemberStep === 3 && "Alta Face ID"}
                     {addMemberStep === 4 && "Alta completada"}
-                  </h3>
-                </div>
+                </h3>
+              </div>
                 {addMemberStep !== 4 ? (
-                  <button
-                    type="button"
+              <button
+                type="button"
                     onClick={closeAddMemberModal}
                     disabled={Boolean(wizardSync)}
                     className="text-[#808080] hover:text-[#e31e24] transition-colors shrink-0 rounded p-0.5 disabled:opacity-40"
-                    aria-label="Cerrar"
-                  >
-                    <X size={22} />
-                  </button>
+                aria-label="Cerrar"
+              >
+                <X size={22} />
+              </button>
                 ) : null}
-              </div>
+            </div>
 
               {/* Stepper */}
               <ol className="mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
@@ -3696,40 +3696,40 @@ export default function Members() {
                     </div>
                   ) : null}
                   <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="min-w-0">
-                      <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
+                  <div className="min-w-0">
+                    <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
                         Nombres <span className="text-[#e31e24]">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={newMemberForm.firstName}
+                    </label>
+                    <input
+                      type="text"
+                      value={newMemberForm.firstName}
                         onChange={(e) => {
                           clearStep1Error("firstName");
                           setNewMemberForm({ ...newMemberForm, firstName: e.target.value });
                         }}
-                        placeholder="Ej. Ana María"
+                      placeholder="Ej. Ana María"
                         aria-invalid={Boolean(step1Errors.firstName)}
                         className={`w-full min-w-0 box-border bg-[#0e0e0e] border text-[#e5e2e1] px-4 py-3 focus:outline-none text-[13px] sm:text-[14px] ${
                           step1Errors.firstName ? fieldErrorClass : fieldOkClass
                         }`}
-                        autoFocus
-                      />
+                      autoFocus
+                    />
                       {step1Errors.firstName ? (
                         <p className="mt-1 text-[10px] text-[#ff6b6b]">{step1Errors.firstName}</p>
                       ) : null}
-                    </div>
-                    <div className="min-w-0">
-                      <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
                         Apellidos <span className="text-[#e31e24]">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={newMemberForm.lastName}
+                    </label>
+                    <input
+                      type="text"
+                      value={newMemberForm.lastName}
                         onChange={(e) => {
                           clearStep1Error("lastName");
                           setNewMemberForm({ ...newMemberForm, lastName: e.target.value });
                         }}
-                        placeholder="Ej. García López"
+                      placeholder="Ej. García López"
                         aria-invalid={Boolean(step1Errors.lastName)}
                         className={`w-full min-w-0 box-border bg-[#0e0e0e] border text-[#e5e2e1] px-4 py-3 focus:outline-none text-[13px] sm:text-[14px] ${
                           step1Errors.lastName ? fieldErrorClass : fieldOkClass
@@ -3738,7 +3738,7 @@ export default function Members() {
                       {step1Errors.lastName ? (
                         <p className="mt-1 text-[10px] text-[#ff6b6b]">{step1Errors.lastName}</p>
                       ) : null}
-                    </div>
+                  </div>
                   </div>
 
                   <div className="min-w-0">
@@ -3864,49 +3864,49 @@ export default function Members() {
                         {step1Errors.emergencyPhoneNational}
                       </p>
                     ) : null}
-                  </div>
+                </div>
 
-                  <div className="min-w-0">
-                    <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
+                <div className="min-w-0">
+                  <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
                       Correo electrónico <span className="text-[#e31e24]">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      value={newMemberForm.email}
+                  </label>
+                  <input
+                    type="email"
+                    value={newMemberForm.email}
                       onChange={(e) => {
                         clearStep1Error("email");
                         setNewMemberForm({ ...newMemberForm, email: e.target.value });
                       }}
-                      placeholder="correo@ejemplo.com"
+                    placeholder="correo@ejemplo.com"
                       aria-invalid={Boolean(step1Errors.email)}
                       className={`w-full box-border bg-[#0e0e0e] border text-[#e5e2e1] px-4 py-3 focus:outline-none text-[13px] ${
                         step1Errors.email ? fieldErrorClass : fieldOkClass
                       }`}
-                    />
+                  />
                     {step1Errors.email ? (
                       <p className="mt-1 text-[10px] text-[#ff6b6b]">{step1Errors.email}</p>
                     ) : null}
-                  </div>
+                </div>
 
-                  <div className="min-w-0">
-                    <label className="flex items-center gap-2 text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
-                      <MapPin size={12} className="text-[#e31e24] shrink-0" />
-                      Domicilio
-                    </label>
-                    <textarea
-                      value={newMemberForm.address}
+              <div className="min-w-0">
+                <label className="flex items-center gap-2 text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
+                  <MapPin size={12} className="text-[#e31e24] shrink-0" />
+                  Domicilio
+                </label>
+                <textarea
+                  value={newMemberForm.address}
                       onChange={(e) =>
                         setNewMemberForm({ ...newMemberForm, address: e.target.value })
                       }
-                      placeholder="Calle, número, colonia, CP, ciudad, estado"
-                      rows={3}
+                  placeholder="Calle, número, colonia, CP, ciudad, estado"
+                  rows={3}
                       className="w-full box-border bg-[#0e0e0e] border border-[rgba(93,63,60,0.2)] text-[#e5e2e1] px-4 py-3 focus:border-[#e31e24] focus:outline-none text-[13px] resize-y min-h-[80px] placeholder:text-[#5a5a5a]"
-                    />
-                  </div>
+                />
+              </div>
 
-                  <div className="min-w-0 overflow-hidden rounded-sm bg-[#0e0e0e] border border-[rgba(93,63,60,0.15)] p-4">
-                    <p className="flex items-center gap-2 text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase">
-                      <IdCard size={14} className="text-[#e31e24]" />
+              <div className="min-w-0 overflow-hidden rounded-sm bg-[#0e0e0e] border border-[rgba(93,63,60,0.15)] p-4">
+                <p className="flex items-center gap-2 text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase">
+                  <IdCard size={14} className="text-[#e31e24]" />
                       Identificación oficial{" "}
                       <span className="font-normal normal-case text-[#5a5a5a]">(opcional)</span>
                     </p>
@@ -3955,7 +3955,7 @@ export default function Members() {
                     {newMemberForm.idDocumentDataUrl ? (
                       <div className="mt-3">
                         <DocumentPreview
-                          src={newMemberForm.idDocumentDataUrl}
+                        src={newMemberForm.idDocumentDataUrl}
                           fileName={newMemberForm.idDocumentFileName}
                           alt="Vista previa del documento"
                           maxHeightClass="max-h-[180px]"
@@ -3968,8 +3968,8 @@ export default function Members() {
                       </div>
                     ) : null}
                   </div>
-                </div>
-              )}
+                    </div>
+                  )}
 
               {/* Paso 2: cuota de entrada + membresía */}
               {addMemberStep === 2 && (
@@ -4037,9 +4037,9 @@ export default function Members() {
                             }
                             className="w-full box-border bg-[#131313] border border-[rgba(93,63,60,0.2)] text-[#e5e2e1] pl-6 pr-3 py-2 focus:border-[#e31e24] focus:outline-none text-[13px] font-bold tabular-nums disabled:cursor-not-allowed"
                           />
-                        </div>
-                      </div>
-                    </div>
+                </div>
+              </div>
+              </div>
 
                     {/* Tabs membresía */}
                     <div>
@@ -4223,7 +4223,7 @@ export default function Members() {
                               );
                             })}
                       </div>
-                    </div>
+              </div>
 
                     {newMemberForm.directDebit &&
                     (newMemberForm.selectedPeriodKey === "6m" ||
@@ -4280,15 +4280,15 @@ export default function Members() {
                     ) : null}
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="min-w-0">
+                <div className="min-w-0">
                         <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-1.5">
                           Alta
-                        </label>
-                        <input
-                          type="date"
-                          value={newMemberForm.enrollmentDate}
-                          onChange={(e) => {
-                            const ed = e.target.value;
+                  </label>
+                  <input
+                    type="date"
+                    value={newMemberForm.enrollmentDate}
+                    onChange={(e) => {
+                      const ed = e.target.value;
                             setNewMemberForm((f) => {
                               if (f.directDebit) {
                                 const opt =
@@ -4302,8 +4302,8 @@ export default function Members() {
                                 const { renewalDate, monthlyPrice } =
                                   applyDirectDebitPeriod(ed, opt);
                                 return {
-                                  ...f,
-                                  enrollmentDate: ed,
+                        ...f,
+                        enrollmentDate: ed,
                                   renewalDate,
                                   priceBranchFrequencyID:
                                     opt.priceBranchFrequencyID,
@@ -4332,20 +4332,20 @@ export default function Members() {
                             });
                           }}
                           className="w-full box-border bg-[#0e0e0e] border border-[rgba(93,63,60,0.2)] text-[#e5e2e1] px-3 py-2.5 focus:border-[#e31e24] focus:outline-none text-[13px] [color-scheme:dark]"
-                        />
-                      </div>
-                      <div className="min-w-0">
+                  />
+                </div>
+                <div className="min-w-0">
                         <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-1.5">
-                          Renovación
-                        </label>
-                        <input
-                          type="date"
-                          min={newMemberForm.enrollmentDate}
-                          max={renewalWindowMaxIso(newMemberForm.enrollmentDate)}
-                          value={newMemberForm.renewalDate}
-                          onChange={(e) =>
-                            setNewMemberForm((f) => ({
-                              ...f,
+                    Renovación
+                  </label>
+                  <input
+                    type="date"
+                    min={newMemberForm.enrollmentDate}
+                    max={renewalWindowMaxIso(newMemberForm.enrollmentDate)}
+                    value={newMemberForm.renewalDate}
+                    onChange={(e) =>
+                      setNewMemberForm((f) => ({
+                        ...f,
                               renewalDate: clampRenewalDate(
                                 f.enrollmentDate,
                                 e.target.value,
@@ -4379,7 +4379,7 @@ export default function Members() {
                             parseFloat(newMemberForm.subscriptionFee) || 0,
                           )}
                         </span>
-                      </div>
+                </div>
                       <div className="flex justify-between gap-3">
                         <span className="text-[#808080]">
                           {newMemberForm.directDebit
@@ -4414,9 +4414,9 @@ export default function Members() {
                           ? `La primera mensualidad es de $${formatMxnAmount(parseFloat(newMemberForm.membershipCost) || 0)} (domiciliada a tarjeta). Hoy solo se cobra la cuota de suscripción, si aplica.`
                           : "Pago directo: cuota + membresía se cobran al confirmar."}
                       </p>
-                    </div>
+              </div>
 
-                    <div>
+              <div>
                       <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-1.5">
                         Forma de pago
                       </label>
@@ -4431,8 +4431,8 @@ export default function Members() {
                         <select
                           value={newMemberForm.paymentMethod}
                           onChange={(e) =>
-                            setNewMemberForm((f) => ({
-                              ...f,
+                        setNewMemberForm((f) => ({
+                          ...f,
                               paymentMethod: e.target.value as typeof f.paymentMethod,
                             }))
                           }
@@ -4443,9 +4443,9 @@ export default function Members() {
                           <option value="QR">QR / transferencia</option>
                         </select>
                       )}
-                    </div>
-                  </aside>
                 </div>
+                  </aside>
+              </div>
                 </div>
               )}
 
@@ -4455,7 +4455,7 @@ export default function Members() {
                   <div className="rounded-sm bg-[#0e0e0e] border border-[rgba(93,63,60,0.15)] p-5 space-y-4">
                     <div className="flex items-start gap-3">
                       <ScanFace size={22} className="text-[#e31e24] shrink-0 mt-0.5" />
-                      <div>
+                  <div>
                         <p className="text-[#e5e2e1] text-[14px] font-bold uppercase tracking-wide">
                           Alta biométrica Face ID
                         </p>
@@ -4465,8 +4465,8 @@ export default function Members() {
                           {isAccessGatewayConfigured()
                             ? " Gateway configurado — el socio debe mirar al SpeedFace."
                             : " Configure el Access Gateway (ADMS) antes de enrolar."}
-                        </p>
-                      </div>
+                    </p>
+                  </div>
                     </div>
                     {pendingFaceIdCatalog ? (
                       <div className="rounded-sm border border-amber-700/40 bg-amber-950/30 px-3 py-3 text-[11px] text-amber-100/90 leading-relaxed">
@@ -4476,13 +4476,13 @@ export default function Members() {
                         Reintenta sin volver a capturar.
                       </div>
                     ) : null}
-                    <div>
-                      <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
-                        Terminal para captura
-                      </label>
-                      <select
-                        value={newMemberForm.faceIdTerminal}
-                        onChange={(e) =>
+                  <div>
+                    <label className="block text-[#808080] text-[10px] font-bold tracking-[1.2px] uppercase mb-2">
+                      Terminal para captura
+                    </label>
+                    <select
+                      value={newMemberForm.faceIdTerminal}
+                      onChange={(e) =>
                           setNewMemberForm({
                             ...newMemberForm,
                             faceIdTerminal: e.target.value,
@@ -4497,18 +4497,18 @@ export default function Members() {
                             {o.online ? "" : " (desconectado)"}
                           </option>
                         ))}
-                      </select>
+                    </select>
                     </div>
                   </div>
-                </div>
-              )}
+                  </div>
+                )}
 
               {/* Paso 4: éxito */}
               {addMemberStep === 4 && createdMemberSummary && (
                 <div className="min-w-0 py-4 text-center space-y-4">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#e31e24]/15 text-[#e31e24]">
                     <CheckCircle2 size={32} />
-                  </div>
+              </div>
                   <div>
                     <p className="text-[#e5e2e1] text-[18px] font-black uppercase tracking-tight">
                       {createdMemberSummary.name}
@@ -4516,7 +4516,7 @@ export default function Members() {
                     <p className="text-[#808080] text-[12px] mt-1 font-mono">
                       {createdMemberSummary.id}
                     </p>
-                  </div>
+              </div>
                   <ul className="text-left max-w-sm mx-auto space-y-2 text-[12px] text-[#b0b0b0]">
                     <li>
                       {createdMemberSummary.subscriptionPaid
@@ -4542,22 +4542,22 @@ export default function Members() {
               <div className="mt-6 flex flex-col-reverse gap-3 border-t border-[rgba(93,63,60,0.15)] pt-4 sm:flex-row sm:gap-3 shrink-0">
                 {addMemberStep === 1 && (
                   <>
-                    <button
-                      type="button"
+                <button
+                  type="button"
                       onClick={closeAddMemberModal}
                       disabled={Boolean(wizardSync)}
                       className="min-h-[44px] w-full sm:flex-1 bg-[#0e0e0e] border border-[rgba(93,63,60,0.2)] text-[#e5e2e1] py-3 font-bold text-[10px] tracking-[1px] uppercase hover:bg-[#1a1a1a] disabled:opacity-50"
-                    >
-                      Cancelar
-                    </button>
-                    <button
+                >
+                  Cancelar
+                </button>
+                <button
                       type="button"
                       onClick={goAddMemberNext}
                       disabled={Boolean(wizardSync)}
                       className="min-h-[44px] w-full sm:flex-1 bg-[#e31e24] text-white py-3 font-bold text-[10px] tracking-[1px] uppercase hover:bg-[#c41a20] disabled:opacity-50"
                     >
                       Continuar
-                    </button>
+                </button>
                   </>
                 )}
                 {addMemberStep === 2 && (

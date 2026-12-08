@@ -1,0 +1,107 @@
+Elite Gym 24/7 — Envíos crudos ADMS (dispositivos físicos → Gateway)
+====================================================================
+Gateway ADMS: IP_PC:8096
+Fecha de documento: 2026-11-27
+
+Dos ejemplos por cada tipo de envío.
+
+
+--------------------------------------------------------------------
+1) ATTLOG — acceso
+--------------------------------------------------------------------
+
+Ejemplo A — Entrada principal, PIN 7
+POST /iclock/cdata?SN=SYZ8244300163&table=ATTLOG&Stamp=9999
+
+7	2026-11-27 15:10:22	0	15	0
+
+
+Ejemplo B — Entrada lateral, PIN 12
+POST /iclock/cdata?SN=SYZ8244300350&table=ATTLOG&Stamp=9999
+
+12	2026-11-27 15:12:05	0	15	0
+
+
+--------------------------------------------------------------------
+2) ATTPHOTO — foto de acceso
+--------------------------------------------------------------------
+
+Ejemplo A — foto PIN 7
+POST /iclock/cdata?SN=SYZ8244300163&table=ATTPHOTO&Stamp=9999
+
+PIN=20261127151022-7.jpg
+SN=SYZ8244300163
+size=4009
+CMD=uploadphoto
+\0
+<JPEG binario FF D8 ... FF D9>
+
+
+Ejemplo B — foto PIN 12
+POST /iclock/cdata?SN=SYZ8244300350&table=ATTPHOTO&Stamp=9999
+
+PIN=20261127151205-12.jpg
+SN=SYZ8244300350
+size=5124
+CMD=uploadphoto
+\0
+<JPEG binario FF D8 ... FF D9>
+
+
+--------------------------------------------------------------------
+3) RTLOG — evento security
+--------------------------------------------------------------------
+
+Ejemplo A — acceso permitido (event=0), PIN 7
+POST /iclock/cdata?SN=SYZ8244300163&table=rtlog
+
+time=2026-11-27 15:10:22	pin=7	cardno=0	eventaddr=1	event=0	inoutstatus=0	verifytype=15	index=9
+
+
+Ejemplo B — no registrado (event=27)
+POST /iclock/cdata?SN=SYZ8244300350&table=rtlog
+
+time=2026-11-27 15:14:18	pin=0	cardno=0	eventaddr=1	event=27	inoutstatus=0	verifytype=15	index=9
+
+
+--------------------------------------------------------------------
+4) DEVICECMD — respuesta de comando
+--------------------------------------------------------------------
+
+Ejemplo A — enrolamiento OK
+POST /iclock/devicecmd?SN=SYZ8244300163
+
+ID=13&Return=0&CMD=ENROLL_BIO
+
+
+Ejemplo B — alta de usuario OK
+POST /iclock/devicecmd?SN=SYZ8244300163
+
+ID=12&Return=0&CMD=DATA UPDATE USERINFO
+
+
+--------------------------------------------------------------------
+5) BIODATA — plantilla facial (tras enrolar)
+--------------------------------------------------------------------
+
+Ejemplo A — PIN 7
+POST /iclock/cdata?SN=SYZ8244300163&table=BIODATA
+
+BIODATA Pin=7	Type=9	No=0	Index=0	Valid=1	Duress=0	MajorVer=12	MinorVer=0	Format=0	Tmp=<plantilla>
+
+
+Ejemplo B — PIN 12
+POST /iclock/cdata?SN=SYZ8244300350&table=BIODATA
+
+BIODATA Pin=12	Type=9	No=0	Index=0	Valid=1	Duress=0	MajorVer=12	MinorVer=0	Format=0	Tmp=<plantilla>
+
+
+--------------------------------------------------------------------
+Notas
+--------------------------------------------------------------------
+- SN = número de serie del SpeedFace (identificador del dispositivo).
+- PIN en ATTLOG/BIODATA = usuario en el lector (en Elite: CLI-{PIN}).
+- verifytype/verify 15 = verificación por rostro.
+- event=0 (rtlog) = permitido; event=27 = persona no registrada.
+- Return=0 en DEVICECMD = comando ejecutado con éxito.
+- El torniquete no envía IP ni HTTP; el lector sí. El Gateway identifica por SN.
