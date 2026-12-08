@@ -71,10 +71,18 @@ function chargeLabel(c: DirectDebitCharge): { text: string; className: string } 
   return { text: "Programado", className: "text-[#808080]" };
 }
 
-// N: el aviso más importante (o null si todo va bien)
-function buildAlert(charges: DirectDebitCharge[], semaphore?: string | null) {
-  const failed = charges.filter((c) => c.status === "processed" && c.paymentStatus !== "approved");
-  const retrying = charges.find((c) => c.status === "recycling");
+// N: el aviso más importante (o null si todo va bien).
+// Solo cuenta lo que pasó después del último cobro aprobado.
+export function buildAlert(charges: DirectDebitCharge[], semaphore?: string | null) {
+  const isApproved = (c: DirectDebitCharge) =>
+    c.status === "processed" && c.paymentStatus === "approved";
+
+  const newestFirst = [...charges].sort((a, b) => (b.debitDate ?? 0) - (a.debitDate ?? 0));
+  const lastApproved = newestFirst.findIndex(isApproved);
+  const pending = lastApproved === -1 ? newestFirst : newestFirst.slice(0, lastApproved);
+
+  const failed = pending.filter((c) => c.status === "processed" && !isApproved(c));
+  const retrying = pending.find((c) => c.status === "recycling");
 
   if (retrying) {
     return {
@@ -85,7 +93,7 @@ function buildAlert(charges: DirectDebitCharge[], semaphore?: string | null) {
     };
   }
   if (failed.length > 0) {
-    const last = failed[0];
+    const last = failed[0]; // el más reciente
     return {
       level: "error" as const,
       title: `No se pudo cobrar el ${shortDate(last.debitDate)} · ${rejectReason(last)}`,
@@ -102,7 +110,7 @@ function buildAlert(charges: DirectDebitCharge[], semaphore?: string | null) {
     };
   }
   return null;
-}    
+} 
 
 export function DirectDebitManageModal({
   memberId,
